@@ -1397,6 +1397,8 @@ body.no-scroll .buybar{transform:translateY(110%)}
   var KEY = "ci_bag_v2";
   var db = null;
   var LIVE = false;
+  // machines no longer sold: shown as discontinued, cannot be bought or preordered
+  var DISCONTINUED = ["core"];
   var PRODUCTS = [];
 
   // Used only when the database cannot be reached.
@@ -1838,6 +1840,9 @@ body.no-scroll .buybar{transform:translateY(110%)}
 
   // stock for one colour
   function colorState(p, colorName){
+    if (DISCONTINUED.indexOf(p.id) !== -1) {
+      return { label:"Discontinued", cls:"out", sellable:false, max:0 };
+    }
     var c = (p.colors||[]).filter(function(x){ return x.name === colorName; })[0];
     if (!LIVE || !c || c.stock === null || c.stock === undefined) {
       return { label:"", cls:"", sellable:true, max:20 };
@@ -1868,7 +1873,7 @@ body.no-scroll .buybar{transform:translateY(110%)}
 
   // can this machine be preordered in any colour
   function anyPreorder(p){
-    if (!LIVE || !p.active) return false;
+    if (!LIVE || !p.active || DISCONTINUED.indexOf(p.id) !== -1) return false;
     return (p.colors||[]).some(function(c){
       return c.active !== false && c.stock !== null && c.stock !== undefined && c.stock <= 0;
     });
